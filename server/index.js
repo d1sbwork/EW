@@ -7,6 +7,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+
 const db = new sqlite3.Database("./db.sqlite");
 
 db.run(`CREATE TABLE IF NOT EXISTS users (
@@ -18,10 +19,15 @@ app.post("/get-user", (req, res) => {
   const { id } = req.body;
 
   db.get("SELECT * FROM users WHERE id=?", [id], (err, row) => {
-    if (!row) {
-      db.run("INSERT INTO users (id, balance) VALUES (?,0)", [id]);
+    if (err) {
       return res.json({ balance: 0 });
     }
+
+    if (!row) {
+      db.run("INSERT INTO users (id, balance) VALUES (?, 0)", [id]);
+      return res.json({ balance: 0 });
+    }
+
     res.json({ balance: row.balance });
   });
 });
